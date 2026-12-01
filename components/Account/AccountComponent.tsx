@@ -12,12 +12,12 @@ import AccountContext, {
   TabType,
 } from "components/Account/AccountContext";
 import Authentication from "components/Account/Sections/Authentication";
-import ContactsSection from "components/Account/Sections/Contacts";
 import Deletion from "components/Account/Sections/Deletion";
 import Messaging from "components/Account/Sections/Messaging";
 import Preferences from "components/Account/Sections/Preferences";
 import Subscription from "components/Account/Sections/Subscription";
 import UserProfile from "components/Account/Sections/UserProfile";
+import Contacts from "components/Contacts";
 
 type Props = {
   hash?: string;
@@ -49,7 +49,7 @@ export default function Account(props: Props) {
         return <Preferences />;
 
       case TAB_TYPE_CONTACTS:
-        return <ContactsSection />;
+        return <Contacts />;
 
       case TAB_TYPE_DANGER_ZONE:
         return <Deletion />;

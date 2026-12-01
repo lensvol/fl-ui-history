@@ -89,6 +89,22 @@ const fetchContacts = createAsyncThunk<IContact[], void, ThunkApiConfig>(
   }
 );
 
+const blockContact = createAsyncThunk<
+  DeleteContactResponse,
+  DeleteContactArg,
+  ThunkApiConfig
+>("contacts/blockContact", async ({ userID }) => {
+  const response = await service.blockContact(userID);
+
+  if (response instanceof Success) {
+    return {
+      userID,
+    };
+  }
+
+  throw response;
+});
+
 const contactsSlice = createSlice({
   name: "contacts",
   initialState,
@@ -111,6 +127,14 @@ const contactsSlice = createSlice({
     builder.addCase(addFromFacebook.fulfilled, (s) => {
       s.isAdding = false;
     });
+
+    builder.addCase(blockContact.pending, (s) => {
+      s.isDeleting = true;
+    });
+    builder.addCase(blockContact.rejected, (s) => {
+      s.isDeleting = false;
+    });
+    builder.addCase(blockContact.fulfilled, onDeleteContactFulfilled);
 
     builder.addCase(deleteContact.pending, (s) => {
       s.isDeleting = true;
@@ -170,4 +194,10 @@ export type { IContact } from "services/ContactService";
 
 export const { reducer } = contactsSlice;
 
-export { addContact, addFromFacebook, deleteContact, fetchContacts };
+export {
+  addContact,
+  addFromFacebook,
+  blockContact,
+  deleteContact,
+  fetchContacts,
+};

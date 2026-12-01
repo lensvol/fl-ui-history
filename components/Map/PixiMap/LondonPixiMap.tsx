@@ -19,7 +19,7 @@ import { BaseProps as Props } from "components/Map/PixiMap/props";
 import ZoomControl from "components/Map/PixiMap/ZoomControl";
 import PlayerMarkers from "components/Map/PlayerMarkers";
 import ReactLeafletPixiOverlay from "components/Map/ReactLeafletPixiOverlay";
-import { ModalTooltip } from "components/ModalTooltip/ModalTooltipContainer";
+import ModalTooltip from "components/ModalTooltip/ModalTooltipContainer";
 
 import { useAppSelector } from "features/app/store";
 import {

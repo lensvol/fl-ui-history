@@ -146,8 +146,8 @@ export default function AreaMarker({
     <CircleMarker
       center={center}
       fillColor="transparent"
-      radius={0}
       opacity={0}
+      radius={0}
     >
       <Tooltip
         className={classnames(

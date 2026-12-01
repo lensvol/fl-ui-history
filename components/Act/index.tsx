@@ -1,21 +1,26 @@
-import { useAppDispatch, useAppSelector } from "features/app/store";
 import React, { useEffect, useState, useCallback, ChangeEvent } from "react";
-import StoryletRoot from "components/StoryletRoot";
-import useIsMounted from "hooks/useIsMounted";
-import { VersionMismatch } from "services/BaseService";
+
 import { handleVersionMismatch } from "actions/versionSync";
 
+import ActContext from "components/Act/ActContext";
+import EmailVerificationModal from "components/Act/EmailVerificationModal";
+import InvitationForm from "components/Act/InvitationForm";
+import SelectContactOrDesignatedContact from "components/Act/SelectContactOrDesignatedContact";
+import sortEligibleFriends from "components/Act/sortEligibleFriends";
+import StoryletRoot from "components/StoryletRoot";
+
+import { useAppDispatch, useAppSelector } from "features/app/store";
+
+import useIsMounted from "hooks/useIsMounted";
+
+import { VersionMismatch } from "services/BaseService";
 import StoryletService from "services/StoryletService";
 
 import { IEligibleFriend, IneligibleContact } from "types/storylet";
-import InvitationForm from "./InvitationForm";
-import sortEligibleFriends from "./sortEligibleFriends";
-import ActContext from "./ActContext";
-import SelectContactOrDesignatedContact from "./SelectContactOrDesignatedContact";
-import EmailVerificationModal from "components/Act/EmailVerificationModal";
 
 export default function Act() {
   const dispatch = useAppDispatch();
+
   const socialAct = useAppSelector((state) => state.storylet.socialAct);
   const storylet = useAppSelector((state) => state.storylet.storylet);
   const isFetchingSettings = useAppSelector(
@@ -26,8 +31,9 @@ export default function Act() {
   );
 
   const { branch, inviteeData } = socialAct ?? {};
+
   const designatedContact = inviteeData?.designatedFriend;
-  const rootEventId = storylet?.id;
+  const rootEventId = !!storylet ? storylet.id : undefined;
 
   const isMounted = useIsMounted();
 
@@ -39,7 +45,7 @@ export default function Act() {
   const [isFetchingIneligibleContacts, setIsFetchingIneligibleContacts] =
     useState(false);
   const [eligibleFriends, setEligibleFriends] = useState<IEligibleFriend[]>(
-    socialAct?.inviteeData.eligibleFriends ?? []
+    (inviteeData === undefined ? undefined : inviteeData.eligibleFriends) ?? []
   );
   const [selectedContactId, setSelectedContactId] = useState<
     number | undefined
@@ -55,6 +61,7 @@ export default function Act() {
       const { data } = await new StoryletService().fetchIneligibleContacts(
         branchId
       ); // Update state
+
       if (!isMounted.current) {
         return;
       }
@@ -63,8 +70,10 @@ export default function Act() {
     } catch (e) {
       if (e instanceof VersionMismatch) {
         dispatch(handleVersionMismatch(e));
+
         return;
       }
+
       throw e;
     }
   }, [branchId, dispatch, isMounted]);
@@ -78,6 +87,7 @@ export default function Act() {
       setEligibleFriends([
         ...payload.eligibleFriends.sort(sortEligibleFriends),
       ]);
+
       // Try to find the added friend in the updated list of eligible friends and select them if so
       if (
         eligibleFriends.findIndex(
@@ -86,9 +96,12 @@ export default function Act() {
       ) {
         setSelectedContactId(payload.addedFriendId);
       }
+
       // Go get ineligible contacts (they'll update asynchronously)
       setIsFetchingIneligibleContacts(true);
+
       await fetchIneligibleContactsAsync();
+
       if (isMounted.current) {
         setIsFetchingIneligibleContacts(false);
       }
@@ -99,6 +112,7 @@ export default function Act() {
   const handleSelectContact = useCallback(
     (e: ChangeEvent<HTMLSelectElement>) => {
       const id = Number(e.target.value);
+
       if (eligibleFriends.find((_) => _.id === id)) {
         setSelectedContactId(id);
       }
@@ -149,9 +163,9 @@ export default function Act() {
     <ActContext.Provider
       value={{
         ineligibleContacts,
-        selectedContactId,
         onAddContact: handleAddContact,
         onSelectContact: handleSelectContact,
+        selectedContactId,
       }}
     >
       <div className="act">
@@ -181,3 +195,5 @@ export default function Act() {
     </ActContext.Provider>
   );
 }
+
+Act.displayName = "Act";

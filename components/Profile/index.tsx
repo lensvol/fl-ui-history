@@ -1,7 +1,8 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 
 import { useParams } from "react-router-dom";
 
+import fetchHighlights from "actions/profile/fetchHighlights";
 import fetchProfile from "actions/profile/fetchProfile";
 
 import Header from "components/Header";
@@ -11,6 +12,7 @@ import Loading from "components/Loading";
 import MantelAndScrap from "components/Profile/MantelAndScrap";
 import ProfileCameo from "components/Profile/ProfileCameo";
 import ProfileDescription from "components/Profile/ProfileDescription";
+import ProfileHighlights from "components/Profile/ProfileHighlights";
 import ProfileInventory from "components/Profile/ProfileInventory";
 import ProfileLodgings from "components/Profile/ProfileLodgings";
 import ProfileName from "components/Profile/ProfileName";
@@ -41,17 +43,35 @@ export default function ProfileContainer() {
   const loggedInOutfitDescription =
     "Change this through the storylet &#8216;Attend to Matters of Identity&#8217;, in your Lodgings.";
 
-  useEffect(() => {
-    dispatch(
-      fetchProfile({
-        characterName: params.profileName,
-      })
-    );
+  const [didLoad, setDidLoad] = useState(false);
 
-    if (loggedIn) {
-      dispatch(fetchContacts());
+  useEffect(() => {
+    if (didLoad) {
+      return;
     }
-  }, [dispatch, loggedIn, params]);
+
+    asyncUseEffect();
+
+    async function asyncUseEffect() {
+      await dispatch(
+        fetchProfile({
+          characterName: params.profileName,
+        })
+      );
+
+      await dispatch(
+        fetchHighlights({
+          characterName: params.profileName,
+        })
+      );
+
+      if (loggedIn) {
+        await dispatch(fetchContacts());
+      }
+
+      setDidLoad(true);
+    }
+  }, [didLoad, dispatch, loggedIn, params]);
 
   if (!profileCharacter) {
     return (
@@ -111,6 +131,8 @@ export default function ProfileContainer() {
           <div />
           <TheySay />
           <div />
+
+          <ProfileHighlights />
         </div>
 
         <div className="profile__player-journal">

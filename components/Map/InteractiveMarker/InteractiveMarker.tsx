@@ -400,14 +400,10 @@ export default function InteractiveMarker({
 
   return (
     <div
+      className="leaflet-tooltip--fbg-interactive"
       ref={ref}
       style={{
-        alignItems: "center",
         cursor,
-        display: "flex",
-        flexDirection: "column",
-        imageRendering: "pixelated",
-        padding: "16px",
       }}
     >
       {shouldAreaBeInteractiveAtZoomLevel && (

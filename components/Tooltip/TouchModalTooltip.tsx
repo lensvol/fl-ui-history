@@ -1,11 +1,18 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import TippyWrapper from "components/TippyWrapper";
-import { ITooltipData } from "components/ModalTooltip/types";
+
 import { TippyProps } from "@tippyjs/react";
-import { ModalTooltip } from "components/ModalTooltip/ModalTooltipContainer";
+
+import ModalTooltip from "components/ModalTooltip/ModalTooltipContainer";
+import { ITooltipData } from "components/ModalTooltip/types";
+import TippyWrapper from "components/TippyWrapper";
 
 // px movement before we treat this as a drag
 const DRAG_THRESHOLD = 10;
+
+type Props = Partial<TippyProps> & {
+  onClick?: (...args: any) => any;
+  tooltipData: ITooltipData;
+};
 
 // A modal tooltip that only responds to touch events
 export default function TouchModalTooltip({
@@ -184,26 +191,29 @@ export default function TouchModalTooltip({
   return (
     <>
       <ModalTooltip
+        disableTouchEvents
         modalIsOpen={isModalTooltipOpen}
         onRequestClose={onRequestClose}
         tooltipData={{
           smallButtons:
             tooltipData.smallButtons ??
             (!!onClick
-              ? [{ label: "Go", action: (e: any) => onClick(e) }]
+              ? [
+                  {
+                    action: (e: any) => onClick(e),
+                    label: "Go",
+                  },
+                ]
               : []),
           ...tooltipData,
         }}
-        disableTouchEvents
       />
-      <TippyWrapper tooltipData={tooltipData} disabled={disabled}>
+
+      <TippyWrapper disabled={disabled} tooltipData={tooltipData}>
         <div ref={ref}>{children}</div>
       </TippyWrapper>
     </>
   );
 }
 
-type Props = Partial<TippyProps> & {
-  onClick?: (...args: any) => any;
-  tooltipData: ITooltipData;
-};
+TouchModalTooltip.displayName = "TouchModalTooltip";

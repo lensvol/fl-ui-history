@@ -13,8 +13,10 @@ export type ImageType =
   | "icon"
   | "location"
   | "lodgings"
+  | "poster"
   | "map-area-decoration"
-  | "small-icon";
+  | "small-icon"
+  | "small-poster";
 
 type ImagePathParameters = {
   icon?: string;
@@ -59,8 +61,14 @@ export default function getImagePath({
     case "map-area-decoration":
       return `${Config.bucketUrl}map/${imageIcon}.png`;
 
+    case "poster":
+      return `${Config.bucketUrl}posters/${imageIcon}.png`;
+
     case "small-icon":
       return `${Config.imageUrl}icons/${imageIcon}small.png`;
+
+    case "small-poster":
+      return `${Config.bucketUrl}posters/${imageIcon}small.png`;
 
     case "icon":
     default:

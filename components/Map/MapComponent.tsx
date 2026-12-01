@@ -17,7 +17,7 @@ import Lodgings from "components/Map/Lodgings";
 import MapModalTooltipContext from "components/Map/MapModalTooltipContext";
 import PixiMap from "components/Map/PixiMap";
 import SelectedAreaContext from "components/Map/SelectedAreaContext";
-import { ModalTooltip } from "components/ModalTooltip/ModalTooltipContainer";
+import ModalTooltip from "components/ModalTooltip/ModalTooltipContainer";
 
 import { isDistrict } from "features/mapping";
 import asStateAwareArea from "features/mapping/asStateAwareArea";

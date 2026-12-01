@@ -14,7 +14,7 @@ import useZoomToDistrict from "components/Map/PixiMap/useZoomToDistrict";
 import ZoomControl from "components/Map/PixiMap/ZoomControl";
 import PlayerMarkers from "components/Map/PlayerMarkers";
 import ReactLeafletPixiOverlay from "components/Map/ReactLeafletPixiOverlay";
-import { ModalTooltip } from "components/ModalTooltip/ModalTooltipContainer";
+import ModalTooltip from "components/ModalTooltip/ModalTooltipContainer";
 import { ITooltipData } from "components/ModalTooltip/types";
 
 import { useAppSelector } from "features/app/store";

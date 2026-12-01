@@ -62,10 +62,33 @@ export type ShareContentRequest = {
   message: string;
 };
 
+export type ProfileHighlightType = "ExceptionalStory" | "Storyline";
+
+export type Highlight = {
+  id: number;
+  image: string;
+  name: string;
+  description: string;
+  type: ProfileHighlightType;
+};
+
+export type HighlightsResponse = {
+  options: Highlight[];
+  story?: Highlight;
+  storyline?: Highlight;
+};
+
 export interface IProfileService {
+  fetchHighlights: (
+    characterName: string
+  ) => Promise<Either<HighlightsResponse>>;
   fetchProfile: (
     characterName: string
   ) => Promise<Either<FetchProfileResponse>>;
+  pickHighlight: (
+    id: number,
+    type: ProfileHighlightType
+  ) => Promise<Either<HighlightsResponse>>;
   share: (req: ShareContentRequest) => Promise<Either<ShareResponse>>;
   updateDescription: (
     newDescription: string
@@ -76,8 +99,19 @@ export default class ProfileService
   extends BaseService
   implements IProfileService
 {
+  fetchHighlights = (characterName: string) => {
+    const url = `/profile/hllist?characterName=${encodeURIComponent(characterName ?? "")}`;
+
+    const config = {
+      method: "get",
+      url,
+    };
+
+    return this.doRequest<HighlightsResponse>(config);
+  };
+
   fetchProfile = (characterName: string) => {
-    let url = `/profile?characterName=${encodeURIComponent(characterName ?? "")}`;
+    const url = `/profile?characterName=${encodeURIComponent(characterName ?? "")}`;
 
     const config = {
       method: "get",
@@ -97,6 +131,19 @@ export default class ProfileService
     };
 
     return this.doRequest<UpdateDescriptionResponse>(config);
+  };
+
+  pickHighlight = (id: number, type: ProfileHighlightType) => {
+    const config = {
+      method: "post",
+      url: "/profile/hlpick",
+      data: {
+        id,
+        type,
+      },
+    };
+
+    return this.doRequest<HighlightsResponse>(config);
   };
 
   share = (request: ShareContentRequest) => {

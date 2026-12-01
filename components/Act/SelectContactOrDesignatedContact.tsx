@@ -1,10 +1,20 @@
 import React from "react";
+
+import ActContext from "components/Act/ActContext";
+import AddContact from "components/Act/AddContact";
+import DesignatedContact from "components/Act/DesignatedContact";
+import QualityRequirements from "components/Act/QualityRequirements";
+import SelectContact from "components/Act/SelectContact";
+
 import { ApiCharacterFriend } from "services/StoryletService";
-import SelectContact from "./SelectContact";
-import DesignatedContact from "./DesignatedContact";
-import ActContext from "./ActContext";
-import AddContact from "./AddContact";
-import QualityRequirements from "./QualityRequirements";
+
+interface Props {
+  designatedFriend?: {
+    name: string;
+  };
+  eligibleFriends?: ApiCharacterFriend[];
+  isFetchingIneligibleContacts: boolean;
+}
 
 export default function SelectContactOrDesignatedContact({
   designatedFriend,
@@ -29,7 +39,9 @@ export default function SelectContactOrDesignatedContact({
       }) => (
         <>
           <h2 className="heading heading--2">Invite a contact</h2>
+
           <QualityRequirements />
+
           <div className="act__contact-choice-methods">
             <SelectContact
               eligibleFriends={eligibleFriends ?? []}
@@ -37,6 +49,7 @@ export default function SelectContactOrDesignatedContact({
               onSelectContact={onSelectContact}
               selectedContactId={selectedContactId}
             />
+
             <AddContact onAddContact={onAddContact} />
           </div>
         </>
@@ -45,8 +58,5 @@ export default function SelectContactOrDesignatedContact({
   );
 }
 
-interface Props {
-  designatedFriend: undefined | { name: string };
-  eligibleFriends: ApiCharacterFriend[] | undefined;
-  isFetchingIneligibleContacts: boolean;
-}
+SelectContactOrDesignatedContact.displayName =
+  "SelectContactOrDesignatedContact";

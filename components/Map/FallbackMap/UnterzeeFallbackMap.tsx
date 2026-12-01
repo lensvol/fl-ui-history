@@ -11,7 +11,7 @@ import UnterzeeFallbackAreaOverlay from "components/Map/FallbackMap/UnterzeeFall
 import MapModalTooltipContext from "components/Map/MapModalTooltipContext";
 import MapOverlay from "components/Map/MapOverlay";
 import PlayerMarkers from "components/Map/PlayerMarkers";
-import { ModalTooltip } from "components/ModalTooltip/ModalTooltipContainer";
+import ModalTooltip from "components/ModalTooltip/ModalTooltipContainer";
 import { ITooltipData } from "components/ModalTooltip/types";
 
 import { useAppSelector } from "features/app/store";

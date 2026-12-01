@@ -1,5 +1,8 @@
 export default function getImageClassByType(type: string): string | null {
   switch (type) {
+    case "block-contact":
+      return "fbg-block";
+
     case "book":
       return "fa-book";
 

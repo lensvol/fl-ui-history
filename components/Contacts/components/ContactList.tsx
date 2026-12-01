@@ -8,6 +8,7 @@ interface Props {
   children?: React.ReactNode;
   contacts?: IContact[];
   filterString: string;
+  onBlock: (arg: IContact) => unknown;
   onDelete: (arg: IContact) => unknown;
 }
 
@@ -15,6 +16,7 @@ export default function ContactList({
   children,
   contacts,
   filterString,
+  onBlock,
   onDelete,
 }: Props) {
   const filterFn = useCallback(
@@ -40,6 +42,7 @@ export default function ContactList({
       {visibleContacts.map((contact) => (
         <ContactItem
           key={contact.id}
+          blockContact={() => onBlock(contact)}
           data={contact}
           deleteContact={() => onDelete(contact)}
         />

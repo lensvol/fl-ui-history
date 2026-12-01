@@ -1,25 +1,44 @@
-import React, { Component } from "react";
-import { connect } from "react-redux";
+import React, { useCallback } from "react";
+
 import ReactModal from "react-modal";
 
+import { useDispatch } from "react-redux";
+
 import { closeModalTooltip } from "actions/modalTooltip";
-import ModalTooltipComponent from "./ModalTooltipComponent";
-import { IAppState } from "types/app";
+
+import ModalTooltipComponent from "components/ModalTooltip/ModalTooltipComponent";
 import { ITooltipData } from "components/ModalTooltip/types";
 
+import { useAppSelector } from "features/app/store";
+
 export interface Props {
-  dispatch?: Function;
-  modalIsOpen: boolean;
-  onRequestClose?: (e?: any) => void;
-  tooltipData: ITooltipData;
   disableTouchEvents?: boolean;
+  modalIsOpen?: boolean;
+  onRequestClose?: (e?: any) => void;
+  tooltipData?: ITooltipData;
 }
 
-export class ModalTooltip extends Component<Props> {
-  static displayName = "ModalTooltip";
+export default function ModalTooltip({
+  disableTouchEvents,
+  modalIsOpen,
+  onRequestClose,
+  tooltipData,
+}: Props) {
+  const dispatch = useDispatch();
 
-  handleRequestClose = () => {
-    const { dispatch, onRequestClose } = this.props;
+  const stateModalIsOpen = useAppSelector(
+    (state) => state.modalTooltip.modalIsOpen
+  );
+  const stateTooltipData = useAppSelector(
+    (state) => state.modalTooltip.tooltipData
+  );
+
+  const preferredModalIsOpen =
+    modalIsOpen === undefined ? stateModalIsOpen : modalIsOpen;
+  const preferredTooltipData =
+    tooltipData === undefined ? stateTooltipData : tooltipData;
+
+  const handleRequestClose = useCallback(() => {
     // If we are connected to the store, then dispatch an action
     if (dispatch) {
       dispatch(closeModalTooltip());
@@ -29,39 +48,28 @@ export class ModalTooltip extends Component<Props> {
     if (onRequestClose) {
       onRequestClose();
     }
-  };
+  }, [dispatch, onRequestClose]);
 
-  render = () => {
-    const { disableTouchEvents, modalIsOpen, tooltipData } = this.props;
-
-    return (
-      <ReactModal
-        isOpen={modalIsOpen}
-        onRequestClose={this.handleRequestClose}
-        shouldCloseOnOverlayClick
-        className="modal--tooltip-like__content"
-        overlayClassName="modal--tooltip-like__overlay"
-        style={{
-          overlay: {
-            touchAction: disableTouchEvents ? "none" : undefined,
-          },
-        }}
-      >
-        <ModalTooltipComponent
-          {...tooltipData}
-          onRequestClose={this.handleRequestClose}
-          disableTouchEvents={disableTouchEvents}
-        />
-      </ReactModal>
-    );
-  };
+  return (
+    <ReactModal
+      isOpen={preferredModalIsOpen}
+      onRequestClose={handleRequestClose}
+      shouldCloseOnOverlayClick
+      className="modal--tooltip-like__content"
+      overlayClassName="modal--tooltip-like__overlay"
+      style={{
+        overlay: {
+          touchAction: disableTouchEvents ? "none" : undefined,
+        },
+      }}
+    >
+      <ModalTooltipComponent
+        {...preferredTooltipData}
+        onRequestClose={handleRequestClose}
+        disableTouchEvents={disableTouchEvents}
+      />
+    </ReactModal>
+  );
 }
 
-const mapStateToProps = ({
-  modalTooltip: { modalIsOpen, tooltipData },
-}: IAppState) => ({
-  modalIsOpen,
-  tooltipData,
-});
-
-export default connect(mapStateToProps)(ModalTooltip);
+ModalTooltip.displayName = "ModalTooltip";

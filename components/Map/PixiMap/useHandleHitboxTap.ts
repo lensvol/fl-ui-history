@@ -1,6 +1,9 @@
-import { areaToTooltipData } from "features/mapping";
-import { ITooltipData } from "components/ModalTooltip/types";
 import { useCallback } from "react";
+
+import { ITooltipData } from "components/ModalTooltip/types";
+
+import { areaToTooltipData } from "features/mapping";
+
 import { IArea, ISetting } from "types/map";
 
 export default function useHandleHitboxTap(
@@ -29,9 +32,10 @@ export default function useHandleHitboxTap(
       const baseTooltipData = areaToTooltipData(
         area,
         currentArea,
-        !!setting?.canTravel,
+        setting === undefined ? false : setting.canTravel,
         (e) => onAreaClick(e, area)
       );
+
       setIsModalTooltipOpen(true);
 
       if (zoomLevel >= minimumZoomLevelForDestinations) {
@@ -44,8 +48,8 @@ export default function useHandleHitboxTap(
       onAreaClick,
       onAreaSelect,
       setIsModalTooltipOpen,
-      setTooltipData,
       setting,
+      setTooltipData,
       zoomLevel,
       zoomToDistrict,
     ]

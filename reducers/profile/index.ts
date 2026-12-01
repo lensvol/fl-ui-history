@@ -1,11 +1,19 @@
+import { HighlightsActions } from "actions/profile/fetchHighlights";
 import { FetchProfileActions } from "actions/profile/fetchProfile";
+import { PickHighlightActions } from "actions/profile/pickHighlight";
 import { ShareContentActions } from "actions/profile/shareContent";
 import { UpdateDescriptionActions } from "actions/profile/updateDescription";
 
 import {
+  FETCH_HIGHLIGHTS_FAILURE,
+  FETCH_HIGHLIGHTS_REQUESTED,
+  FETCH_HIGHLIGHTS_SUCCESS,
   FETCH_PROFILE_FAILURE,
   FETCH_PROFILE_REQUESTED,
   FETCH_PROFILE_SUCCESS,
+  PICK_HIGHLIGHT_FAILURE,
+  PICK_HIGHLIGHT_REQUESTED,
+  PICK_HIGHLIGHT_SUCCESS,
   SHARE_CONTENT_FAILURE,
   SHARE_CONTENT_REQUESTED,
   SHARE_CONTENT_SUCCESS,
@@ -14,7 +22,11 @@ import {
   UPDATE_DESCRIPTION_SUCCESS,
 } from "actiontypes/profile";
 
-import { ApiSharedContent, IProfileCharacter } from "services/ProfileService";
+import {
+  ApiSharedContent,
+  HighlightsResponse,
+  IProfileCharacter,
+} from "services/ProfileService";
 
 import { AreaWithNestedJsonInfo } from "types/map";
 import { IQuality } from "types/qualities";
@@ -24,6 +36,7 @@ export interface IProfileState {
   currentArea?: AreaWithNestedJsonInfo;
   description?: string;
   hasFavouredOutfit?: boolean;
+  highlights?: HighlightsResponse;
   isFetching: boolean;
   isLoggedInUsersProfile: boolean;
   isSharing: boolean;
@@ -35,7 +48,6 @@ export interface IProfileState {
   profileName?: string;
   scrapbookStatus?: IQuality;
   sharedContent: ApiSharedContent[];
-  shareMessageResponse: string | null;
   standardEquipped?: {
     possessions: IQuality[];
   };
@@ -46,6 +58,7 @@ const INITIAL_STATE: IProfileState = {
   currentArea: undefined,
   description: undefined,
   hasFavouredOutfit: undefined,
+  highlights: undefined,
   isFetching: false,
   isLoggedInUsersProfile: false,
   isSharing: false,
@@ -57,22 +70,29 @@ const INITIAL_STATE: IProfileState = {
   profileName: undefined,
   scrapbookStatus: undefined,
   sharedContent: [],
-  shareMessageResponse: null,
   standardEquipped: undefined,
 };
 
 type ProfileActions =
-  FetchProfileActions | ShareContentActions | UpdateDescriptionActions;
+  | HighlightsActions
+  | FetchProfileActions
+  | PickHighlightActions
+  | ShareContentActions
+  | UpdateDescriptionActions;
 
 export default function reducer(state = INITIAL_STATE, action: ProfileActions) {
   switch (action.type) {
+    case FETCH_HIGHLIGHTS_REQUESTED:
     case FETCH_PROFILE_REQUESTED:
+    case PICK_HIGHLIGHT_REQUESTED:
       return {
         ...state,
         isFetching: true,
       };
 
+    case FETCH_HIGHLIGHTS_FAILURE:
     case FETCH_PROFILE_FAILURE:
+    case PICK_HIGHLIGHT_FAILURE:
       return {
         ...state,
         isFetching: false,
@@ -124,6 +144,13 @@ export default function reducer(state = INITIAL_STATE, action: ProfileActions) {
         },
       };
     }
+
+    case FETCH_HIGHLIGHTS_SUCCESS:
+    case PICK_HIGHLIGHT_SUCCESS:
+      return {
+        ...state,
+        highlights: action.payload,
+      };
 
     case UPDATE_DESCRIPTION_FAILURE:
     case UPDATE_DESCRIPTION_REQUESTED:

@@ -5,6 +5,7 @@ import { BaseResponse } from "types/app";
 export interface IContactService {
   addContact: (userName: string) => Promise<Either<AddContactResponse>>;
   addFacebookContacts: () => Promise<Either<unknown>>;
+  blockContact: (id: number) => Promise<Either<unknown>>;
   deleteContact: (id: number) => Promise<Either<unknown>>;
   fetch: () => Promise<Either<IContact[]>>;
 }
@@ -51,6 +52,18 @@ export default class ContactService
     };
 
     return this.doRequest(config);
+  };
+
+  blockContact = (contactId: number) => {
+    const config = {
+      method: "post",
+      url: "/contact/block",
+      data: {
+        contactId,
+      },
+    };
+
+    return this.doRequest<BaseResponse>(config);
   };
 
   /**

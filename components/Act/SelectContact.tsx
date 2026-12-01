@@ -1,15 +1,25 @@
 import React from "react";
+
+import { ActContextValue } from "components/Act/ActContext";
+import IneligibleContacts from "components/Act/IneligibleContacts";
+
 import { ApiCharacterFriend } from "services/StoryletService";
+
 import { IneligibleContact } from "types/storylet";
-import { ActContextValue } from "./ActContext";
-import IneligibleContacts from "./IneligibleContacts";
+
+type Props = {
+  eligibleFriends: ApiCharacterFriend[];
+  ineligibleContacts: IneligibleContact[];
+  onSelectContact: ActContextValue["onSelectContact"];
+  selectedContactId?: number;
+};
 
 export default function SelectContact({
   eligibleFriends,
   ineligibleContacts,
   onSelectContact,
   selectedContactId,
-}: SelectContactProps) {
+}: Props) {
   return (
     <div className="act__contact-choice-method act__contact-choice-method--select-contact">
       <label
@@ -18,28 +28,22 @@ export default function SelectContact({
       >
         Select a contact:
         <select
+          className="form__control form__control--no-border act__form-input"
           id="js-targetCharacterId"
           name="targetCharacterId"
-          className="form__control form__control--no-border act__form-input"
           onChange={onSelectContact}
           value={selectedContactId}
         >
           <EligibleContacts eligibleFriends={eligibleFriends} />
         </select>
       </label>
+
       <IneligibleContacts ineligibleContacts={ineligibleContacts} />
     </div>
   );
 }
 
 SelectContact.displayName = "SelectContactContainer";
-
-type SelectContactProps = {
-  eligibleFriends: ApiCharacterFriend[];
-  ineligibleContacts: IneligibleContact[];
-  onSelectContact: ActContextValue["onSelectContact"];
-  selectedContactId?: number;
-};
 
 export function EligibleContacts({
   eligibleFriends,
@@ -48,11 +52,9 @@ export function EligibleContacts({
 }) {
   if (!eligibleFriends.length) {
     return (
-      <>
-        <option className="option--disabled-but-legible" value="-1" disabled>
-          No eligible contacts
-        </option>
-      </>
+      <option className="option--disabled-but-legible" disabled value="-1">
+        No eligible contacts
+      </option>
     );
   }
 
@@ -66,3 +68,5 @@ export function EligibleContacts({
     </>
   );
 }
+
+EligibleContacts.displayName = "EligibleContacts";

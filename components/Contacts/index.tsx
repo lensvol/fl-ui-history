@@ -7,7 +7,12 @@ import Loading from "components/Loading";
 import SearchField from "components/SearchField";
 
 import { useAppDispatch, useAppSelector } from "features/app/store";
-import { addContact, deleteContact, IContact } from "features/contacts";
+import {
+  addContact,
+  blockContact,
+  deleteContact,
+  IContact,
+} from "features/contacts";
 
 export default function Contacts() {
   const dispatch: Function = useAppDispatch();
@@ -71,6 +76,17 @@ export default function Contacts() {
     []
   );
 
+  const handleBlock = useCallback(
+    async (contact: IContact) => {
+      await dispatch(
+        blockContact({
+          userID: contact.id,
+        })
+      );
+    },
+    [dispatch]
+  );
+
   if (isFetching) {
     return <Loading />;
   }
@@ -94,6 +110,7 @@ export default function Contacts() {
       <ContactList
         contacts={contacts}
         filterString={filterString}
+        onBlock={handleBlock}
         onDelete={handleDelete}
       />
     </div>
