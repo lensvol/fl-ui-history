@@ -18,7 +18,7 @@ export default function InnerTabs() {
   const history = useHistory();
 
   const hasAgentTabAlert = useAppSelector(
-    (state) => state.agents.hasNotification
+    (state) => state.agents.hasAgentTabAlert
   );
   const uiRestrictions = useAppSelector((state) => state.myself.uiRestrictions);
   const subtab = useAppSelector((state) => state.subtabs.myself);

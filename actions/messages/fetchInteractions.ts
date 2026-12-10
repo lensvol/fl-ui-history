@@ -17,7 +17,10 @@ type FetchInteractionsRequested = {
 
 type FetchInteractionsSuccess = {
   type: typeof FETCH_INTERACTIONS_SUCCESS;
-  payload: Message[];
+  payload: {
+    data: Message[];
+    userId: number;
+  };
 };
 
 export type FetchInteractionsAction =
@@ -30,13 +33,20 @@ const fetchInteractionsRequested: ActionCreator<
 });
 
 const fetchInteractionsSuccess: ActionCreator<FetchInteractionsSuccess> = (
-  data: Message[]
+  data: Message[],
+  userId: number
 ) => ({
   type: FETCH_INTERACTIONS_SUCCESS,
-  payload: data,
+  payload: {
+    data,
+    userId,
+  },
 });
 
-export default function fetchInteractions(service: IMessagesService) {
+export default function fetchInteractions(
+  service: IMessagesService,
+  userId: number
+) {
   return () => async (dispatch: Function) => {
     dispatch(fetchInteractionsRequested());
 
@@ -46,7 +56,12 @@ export default function fetchInteractions(service: IMessagesService) {
       if (result instanceof Success) {
         const { data } = result;
 
-        dispatch(fetchInteractionsSuccess(data));
+        dispatch(
+          fetchInteractionsSuccess({
+            data,
+            userId,
+          })
+        );
       }
 
       return result;

@@ -23,11 +23,12 @@ export default function Tab({ children, id, name, to }: Props) {
   const history = useHistory();
 
   const hasAgentTabAlert = useAppSelector(
-    (state) => state.agents.hasNotification
+    (state) => state.agents.hasAgentTabAlert
   );
   const hasMessageTabAlert = useAppSelector(
     (state) => state.messages.hasMessageTabAlert
   );
+  const userId = useAppSelector((state) => state.user.user?.id) ?? 0;
 
   const {
     location: { pathname },
@@ -39,13 +40,13 @@ export default function Tab({ children, id, name, to }: Props) {
 
   const onSelect = useCallback(() => {
     if (name === "messages") {
-      dispatch(clearNotification());
+      dispatch(clearNotification(userId));
     } else if (name === "agents") {
       dispatch(clearAgentsNotification());
     } else {
       // no-op
     }
-  }, [dispatch, name]);
+  }, [dispatch, name, userId]);
 
   const activeLabel = pathname === "/" ? "/" : pathname.replace("/", "");
 

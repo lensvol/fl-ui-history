@@ -43,9 +43,11 @@ class Timer extends Component {
       return;
     }
 
-    const { dispatch } = this.props;
+    const { dispatch, user } = this.props;
 
-    dispatch(fetchMessages());
+    const userId = user.user?.id ?? 0;
+
+    dispatch(fetchMessages(userId));
   };
 
   shouldRenewCharacterData = () => {

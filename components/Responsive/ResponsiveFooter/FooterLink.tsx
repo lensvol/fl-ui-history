@@ -39,14 +39,15 @@ export default function FooterLink({
     (state) => state.messages.hasMessageTabAlert
   );
   const uiRestrictions = useAppSelector((state) => state.myself.uiRestrictions);
+  const userId = useAppSelector((state) => state.user.user?.id) ?? 0;
 
   const classes = classnames("fl-ico fl-ico-2x", className);
 
   const onClick = useCallback(() => {
     if (to === MessageNotificationConstants.messagesPathName) {
-      dispatch(clearNotification());
+      dispatch(clearNotification(userId));
     }
-  }, [dispatch, to]);
+  }, [dispatch, to, userId]);
 
   const liClass = useMemo(
     () =>

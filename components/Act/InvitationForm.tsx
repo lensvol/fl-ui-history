@@ -42,6 +42,7 @@ export default function InvitationForm({
     (state) => state.socialAct.actMessagePreview
   );
   const branch = useAppSelector((state) => state.socialAct.branch);
+  const userId = useAppSelector((state) => state.user.user?.id) ?? 0;
 
   const dispatch = useDispatch();
 
@@ -134,9 +135,9 @@ export default function InvitationForm({
       };
 
       await dispatch(sendSocialInvite(data));
-      dispatch(fetchMessages());
+      dispatch(fetchMessages(userId));
     },
-    [branch, dispatch, selectedContactId]
+    [branch, dispatch, selectedContactId, userId]
   );
 
   if (isFetchingIneligibleContacts) {

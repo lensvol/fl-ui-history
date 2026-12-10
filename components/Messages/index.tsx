@@ -19,10 +19,11 @@ export default function Messages() {
   const dialogMessage = useAppSelector((state) => state.messages.dialogMessage);
   const dialogOpen = useAppSelector((state) => state.messages.dialogOpen);
   const subtab = useAppSelector((state) => state.subtabs.messages);
+  const userId = useAppSelector((state) => state.user.user?.id) ?? 0;
 
   const clearNotifications = useCallback(() => {
-    return dispatch(clearNotification());
-  }, [dispatch]);
+    return dispatch(clearNotification(userId));
+  }, [dispatch, userId]);
 
   const onCloseDialog = useCallback(() => {
     return dispatch(closeDialog());

@@ -8,6 +8,7 @@ export type Message = {
   date: string;
   description: string;
   image: string;
+  isSender: boolean;
   relatedId: number;
   title: string;
   type: string;
@@ -31,6 +32,7 @@ type EmailMessageResponse = {};
 export type FetchAllMessagesResponse = {
   feedMessages: Message[];
   interactions: Message[];
+  userId: number;
 };
 
 type FetchMessagesResponse = Message[];

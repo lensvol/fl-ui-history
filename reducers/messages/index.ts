@@ -1,10 +1,14 @@
+import store from "store";
+
 import { MessagesAction } from "actions/messages";
+import { MessageAlertPreferenceAction } from "actions/messages/setMessageAlertShowHidePreference";
 import { StoryletActions } from "actions/storylet";
 
 import {
   ACCEPT_FAILURE,
   ACCEPT_REQUESTED,
   ACCEPT_SUCCESS,
+  ALERT_SHOW_HIDE_SUCCESS,
   CANCEL_FAILURE,
   CANCEL_REQUESTED,
   CANCEL_SUCCESS,
@@ -21,6 +25,9 @@ import {
   FETCH_ALL_REQUESTED,
   FETCH_ALL_SUCCESS,
   FETCH_INTERACTIONS_SUCCESS,
+  FETCH_MESSAGES_SUCCESS,
+  HIDE_FEED_MESSAGE_ALERT_NOTIFCATION,
+  HIDE_INVITATION_ALERT_NOTIFCATION,
   REJECT_FAILURE,
   REJECT_REQUESTED,
   REJECT_SUCCESS,
@@ -40,6 +47,8 @@ import acceptSuccess from "reducers/messages/acceptSuccess";
 import sortByDate from "reducers/messages/sortByDate";
 import updateAndExclude from "reducers/messages/updateAndExclude";
 
+import { Message } from "services/MessagesService";
+
 import { IMessagesState } from "types/messages";
 
 /**
@@ -51,7 +60,13 @@ const INITIAL_STATE: IMessagesState = {
   dialogMessage: undefined,
   dialogOpen: false,
   feedMessages: [],
-  hasMessageTabAlert: undefined,
+  hasFeedMessageAlert: false,
+  hasInvitationAlert: false,
+  hasMessageTabAlert: false,
+  hideAllAlerts: undefined,
+  hideAllAlertsKey: undefined,
+  hideFeedMessageAlertIds: [],
+  hideInvitationAlertIds: [],
   interactions: [],
   invitationId: undefined,
   isAccepting: false,
@@ -59,10 +74,20 @@ const INITIAL_STATE: IMessagesState = {
   isDeleting: false,
   isFetching: false,
   isRequesting: false,
+  showFeedMessageAlertIds: [],
+  showInvitationAlertIds: [],
   subtab: "blah",
 };
 
-type MessageAction = MessagesAction | StoryletActions;
+export const MessageAlertShowHidePreferenceStorageKey =
+  "message_alert_show_hide_preference_";
+
+const MessageTabVisitedAtStorageKey = "message_tab_at_";
+const InvitationTabVisitedAtStorageKey = "invitation_tab_at_";
+const MessageAlertAgeLimitInMillis = 7 * 24 * 60 * 60 * 1000;
+
+type MessageAction =
+  MessageAlertPreferenceAction | MessagesAction | StoryletActions;
 
 /**
  * Messages Reducer
@@ -91,43 +116,153 @@ export default function reducer(state = INITIAL_STATE, action: MessageAction) {
     case FETCH_ALL_SUCCESS: {
       const { payload } = action;
 
+      const userId = payload.userId;
+
       const feedMessages = [...payload.feedMessages].sort(sortByDate).reverse();
       const interactions = [...payload.interactions].sort(sortByDate).reverse();
 
-      const hasMessageTabAlert =
-        state.hasMessageTabAlert !== undefined &&
-        (state.hasMessageTabAlert ||
-          state.feedMessages.length !== payload.feedMessages.length ||
-          state.interactions.length !== payload.interactions.length);
+      const messageKey = MessageTabVisitedAtStorageKey + userId;
+      const invitationKey = InvitationTabVisitedAtStorageKey + userId;
+      const hideAllAlertsKey =
+        MessageAlertShowHidePreferenceStorageKey + userId;
+
+      const showFeedMessageAlertIds = getNewMessageIds(
+        messageKey,
+        feedMessages
+      );
+      const hasFeedMessageAlert =
+        showFeedMessageAlertIds.filter(
+          (id) => !state.hideFeedMessageAlertIds.includes(id)
+        ).length !== 0;
+
+      const showInvitationAlertIds = getNewMessageIds(
+        invitationKey,
+        interactions
+      );
+      const hasInvitationAlert =
+        showInvitationAlertIds.filter(
+          (id) => !state.hideInvitationAlertIds.includes(id)
+        ).length !== 0;
+
+      const isOnMessagesTab = window.location.pathname === "/messages";
+      const hideAllAlerts = getHideAllAlerts(state, hideAllAlertsKey);
 
       return {
         ...state,
         feedMessages,
-        hasMessageTabAlert,
+        hasFeedMessageAlert: hasFeedMessageAlert && !hideAllAlerts,
+        hasInvitationAlert: hasInvitationAlert && !hideAllAlerts,
+        hasMessageTabAlert:
+          !isOnMessagesTab &&
+          (state.hasMessageTabAlert ||
+            hasFeedMessageAlert ||
+            hasInvitationAlert),
+        hideAllAlerts,
+        hideAllAlertsKey,
         interactions,
         invitationId: undefined,
         isFetching: false,
+        showFeedMessageAlertIds,
+        showInvitationAlertIds,
       };
     }
 
     case FETCH_INTERACTIONS_SUCCESS: {
       const { payload } = action;
 
-      const interactions = [...payload].sort(sortByDate).reverse();
+      const interactions = [...payload.data].sort(sortByDate).reverse();
+
+      const invitationKey = InvitationTabVisitedAtStorageKey + payload.userId;
+
+      const showInvitationAlertIds = getNewMessageIds(
+        invitationKey,
+        interactions
+      );
+
+      const hideInvitationAlertIds = [
+        ...state.hideInvitationAlertIds,
+        ...showInvitationAlertIds,
+      ]
+        .sort()
+        .filter((x, i, a) => a.indexOf(x) === i);
 
       return {
         ...state,
-        hasMessageTabAlert: state.interactions.length !== payload.length,
+        hasInvitationAlert: false, // we're on the Messages tab
+        hasMessageTabAlert: false, // we're on the Messages tab
+        hideInvitationAlertIds,
         interactions,
         invitationId: undefined,
+        isFetching: false,
+        showInvitationAlertIds: [],
       };
     }
 
-    case CLEAR_NOTIFICATION:
+    case FETCH_MESSAGES_SUCCESS: {
+      const { payload } = action;
+
+      const feedMessages = [...payload.data].sort(sortByDate).reverse();
+
+      const messageKey = MessageTabVisitedAtStorageKey + payload.userId;
+
+      const showFeedMessageAlertIds = getNewMessageIds(
+        messageKey,
+        feedMessages
+      );
+
+      const hideFeedMessageAlertIds = [
+        ...state.hideFeedMessageAlertIds,
+        ...showFeedMessageAlertIds,
+      ]
+        .sort()
+        .filter((x, i, a) => a.indexOf(x) === i);
+
       return {
         ...state,
-        hasMessageTabAlert: false,
+        feedMessages,
+        hasFeedMessageAlert: false, // we're on the Messages tab
+        hasMessageTabAlert: false, // we're on the Messages tab
+        hideFeedMessageAlertIds,
+        isFetching: false,
+        showFeedMessageAlertIds: [],
       };
+    }
+
+    case CLEAR_NOTIFICATION: {
+      const userId = action.payload;
+
+      const hideFeedMessageAlertIds = [
+        ...state.hideFeedMessageAlertIds,
+        ...state.showFeedMessageAlertIds,
+      ]
+        .sort()
+        .filter((x, i, a) => a.indexOf(x) === i);
+
+      const hideInvitationAlertIds = [
+        ...state.hideInvitationAlertIds,
+        ...state.showInvitationAlertIds,
+      ]
+        .sort()
+        .filter((x, i, a) => a.indexOf(x) === i);
+
+      const now = new Date().getTime();
+      const messageKey = MessageTabVisitedAtStorageKey + userId;
+      const invitationKey = InvitationTabVisitedAtStorageKey + userId;
+
+      store.set(messageKey, now);
+      store.set(invitationKey, now);
+
+      return {
+        ...state,
+        hasFeedMessageAlert: false,
+        hasInvitationAlert: false,
+        hasMessageTabAlert: false,
+        hideFeedMessageAlertIds,
+        hideInvitationAlertIds,
+        showFeedMessageAlertIds: [],
+        showInvitationAlertIds: [],
+      };
+    }
 
     case DELETE_REQUESTED:
       return {
@@ -239,7 +374,128 @@ export default function reducer(state = INITIAL_STATE, action: MessageAction) {
       return acceptSuccess(state, action);
     }
 
+    case HIDE_FEED_MESSAGE_ALERT_NOTIFCATION: {
+      // hide a single onscreen message alert/toast
+      const alertId = action.payload.alertId;
+      const userId = action.payload.userId;
+
+      const showFeedMessageAlertIds = state.showFeedMessageAlertIds.filter(
+        (id) => id !== alertId
+      );
+
+      const hideFeedMessageAlertIds = [
+        ...state.hideFeedMessageAlertIds,
+        alertId,
+      ]
+        .sort()
+        .reverse();
+
+      const hasFeedMessageAlert =
+        showFeedMessageAlertIds.filter(
+          (id) => !hideFeedMessageAlertIds.includes(id)
+        ).length !== 0;
+
+      const hideAllAlertsKey =
+        MessageAlertShowHidePreferenceStorageKey + userId;
+      const hideAllAlerts = getHideAllAlerts(state, hideAllAlertsKey);
+
+      return {
+        ...state,
+        hasFeedMessageAlert: hasFeedMessageAlert && !hideAllAlerts,
+        hideAllAlerts,
+        hideAllAlertsKey,
+        hideFeedMessageAlertIds,
+        showFeedMessageAlertIds,
+      };
+    }
+
+    case HIDE_INVITATION_ALERT_NOTIFCATION: {
+      // hide a single onscreen invitation alert/toast
+      const alertId = action.payload.alertId;
+      const userId = action.payload.userId;
+
+      const showInvitationAlertIds = state.showInvitationAlertIds.filter(
+        (id) => id !== alertId
+      );
+
+      const hideInvitationAlertIds = [...state.hideInvitationAlertIds, alertId]
+        .sort()
+        .reverse();
+
+      const hasInvitationAlert =
+        showInvitationAlertIds.filter(
+          (id) => !hideInvitationAlertIds.includes(id)
+        ).length !== 0;
+
+      const hideAllAlertsKey =
+        MessageAlertShowHidePreferenceStorageKey + userId;
+      const hideAllAlerts = getHideAllAlerts(state, hideAllAlertsKey);
+
+      return {
+        ...state,
+        hasInvitationAlert: hasInvitationAlert && !hideAllAlerts,
+        hideAllAlerts,
+        hideAllAlertsKey,
+        hideInvitationAlertIds,
+        showInvitationAlertIds,
+      };
+    }
+
+    case ALERT_SHOW_HIDE_SUCCESS: {
+      const userId = action.payload.userId;
+      const hideAllAlerts = action.payload.value;
+      const hideAllAlertsKey =
+        MessageAlertShowHidePreferenceStorageKey + userId;
+
+      store.set(hideAllAlertsKey, hideAllAlerts);
+
+      return {
+        ...state,
+        hideAllAlerts,
+        hideAllAlertsKey,
+      };
+    }
+
     default:
       return state;
   }
+}
+
+function getNewMessageIds(key: string, messages: Message[]): number[] {
+  const lastVisit = getLastVisit(key);
+
+  return messages
+    .filter((message) => !message.isSender)
+    .filter((message) => new Date(message.date) > lastVisit)
+    .map((message) => message.relatedId);
+}
+
+function getLastVisit(key: string) {
+  const lastVisit = store.get(key);
+
+  if (lastVisit) {
+    return new Date(lastVisit);
+  }
+
+  const oldestDate = new Date(
+    new Date().getTime() - MessageAlertAgeLimitInMillis
+  );
+
+  store.set(key, oldestDate);
+
+  return oldestDate;
+}
+
+function getHideAllAlerts(state: IMessagesState, defaultKey: string): boolean {
+  if (state.hideAllAlerts !== undefined) {
+    return state.hideAllAlerts;
+  }
+
+  const key = state.hideAllAlertsKey ?? defaultKey;
+
+  if (key === undefined) {
+    return false;
+  }
+
+  return store.get(key, false);
 }

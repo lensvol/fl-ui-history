@@ -1,3 +1,5 @@
+import store from "store";
+
 import { AbandonPlotSuccess } from "actions/agents/abandonPlot";
 import {
   HideAgentAlertNotification,
@@ -15,6 +17,7 @@ import { FetchPlotsAndConcernsAction } from "actions/agents/fetchPlots";
 import { HearReportAction } from "actions/agents/hearReport";
 import { LendToAgentAction } from "actions/agents/lendToAgent";
 import { PerhapsNotSuccess } from "actions/agents/perhapsNot";
+import { AgentAlertPreferenceAction } from "actions/agents/setAgentAlertShowHidePreference";
 import { AcceptSuccess } from "actions/messages/acceptInvitation";
 import { BeginSuccessAction } from "actions/storylet/begin";
 import { ChooseBranchSuccessAction } from "actions/storylet/chooseBranch/chooseBranchSuccess";
@@ -24,6 +27,7 @@ import { SendSocialInviteSuccessAction } from "actions/storylet/sendSocialinvite
 
 import {
   ABANDON_PLOT_SUCCESS,
+  ALERT_SHOW_HIDE_SUCCESS,
   ASSIGN_AGENTS_REQUESTED,
   BEGIN_PLOT_SUCCESS,
   CHOOSE_REPORT_BRANCH_SUCCESS,
@@ -53,12 +57,14 @@ import { Agent, AgentReport, Concern, Plot, PlotResult } from "types/agents";
 
 export interface IAgentsState {
   // ui flags
+  hasAgentAlert: boolean;
+  hasAgentTabAlert: boolean;
   hasFetchedAgents: boolean;
-  hasNotification: boolean;
   isFetchingAgent: boolean;
   isFetchingAgents: boolean;
   isFetchingPlots: boolean;
   showAlertIds: number[];
+  hideAgentAlerts: boolean;
   hideAlertIds: number[];
 
   // game state flags
@@ -70,16 +76,21 @@ export interface IAgentsState {
   report?: AgentReport;
 }
 
+const AgentAlertShowHidePreferenceStorageKey =
+  "agent_alert_show_hide_preference";
+
 const INITIAL_STATE: IAgentsState = {
   agents: [],
   agentToAssign: undefined,
   concerns: [],
+  hasAgentAlert: false,
+  hasAgentTabAlert: false,
   hasFetchedAgents: false,
-  hasNotification: false,
   isFetchingAgent: false,
   isFetchingAgents: false,
   isFetchingPlots: false,
   showAlertIds: [],
+  hideAgentAlerts: store.get(AgentAlertShowHidePreferenceStorageKey, false),
   hideAlertIds: [],
   maxPlots: 0,
   plotResult: undefined,
@@ -89,6 +100,7 @@ const INITIAL_STATE: IAgentsState = {
 type AgentsAction =
   | AbandonPlotSuccess
   | AcceptSuccess
+  | AgentAlertPreferenceAction
   | AssignAgentAction
   | BeginPlotAction
   | BeginSuccessAction
@@ -141,8 +153,11 @@ export default function reducer(
             : action.payload.agents.find(
                 (agent) => agent.id === state.agentToAssign?.id
               ),
+        hasAgentAlert:
+          fetchAgentsSuccessHasNotification && !state.hideAgentAlerts,
+        hasAgentTabAlert:
+          state.hasAgentTabAlert || fetchAgentsSuccessHasNotification,
         hasFetchedAgents: true,
-        hasNotification: fetchAgentsSuccessHasNotification,
         isFetchingAgents: false,
         maxPlots: action.payload.maxPlots,
         report: action.payload.report,
@@ -189,7 +204,8 @@ export default function reducer(
     case CLEAR_AGENTS_NOTIFCATION:
       return {
         ...state,
-        hasNotification: false,
+        hasAgentAlert: false,
+        hasAgentTabAlert: false,
       };
 
     case ASSIGN_AGENTS_REQUESTED:
@@ -247,7 +263,9 @@ export default function reducer(
       return {
         ...state,
         agents: incrementActionAgents,
-        hasNotification: incrementActionHasNotification,
+        hasAgentAlert: incrementActionHasNotification && !state.hideAgentAlerts,
+        hasAgentTabAlert:
+          state.hasAgentTabAlert || incrementActionHasNotification,
       };
     }
 
@@ -277,7 +295,7 @@ export default function reducer(
 
       return {
         ...state,
-        hasNotification: hideAgentHasNotification,
+        hasAgentAlert: hideAgentHasNotification && !state.hideAgentAlerts,
         hideAlertIds: [
           ...state.hideAlertIds.filter((id) => id !== action.payload.alertId), // prevent duplicates
           action.payload.alertId,
@@ -288,7 +306,8 @@ export default function reducer(
     case HIDE_ALL_AGENT_ALERTS_NOTIFCATION:
       return {
         ...state,
-        hasNotification: false,
+        hasAgentAlert: false,
+        hasAgentTabAlert: false,
         hideAlertIds: state.showAlertIds,
         showAlertIds: [],
       };
@@ -296,11 +315,23 @@ export default function reducer(
     case UNHIDE_AGENT_ALERT_NOTIFCATION:
       return {
         ...state,
-        hasNotification: false,
+        hasAgentAlert: false,
+        hasAgentTabAlert: false,
         hideAlertIds: state.hideAlertIds.filter(
           (id) => id !== action.payload.alertId
         ),
       };
+
+    case ALERT_SHOW_HIDE_SUCCESS: {
+      const hideAgentAlerts = action.payload;
+
+      store.set(AgentAlertShowHidePreferenceStorageKey, hideAgentAlerts);
+
+      return {
+        ...state,
+        hideAgentAlerts,
+      };
+    }
 
     default:
       return state;

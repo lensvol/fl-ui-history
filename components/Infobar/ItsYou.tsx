@@ -1,3 +1,4 @@
+/* eslint-disable react/jsx-no-target-blank */
 import React from "react";
 
 type Props = {
@@ -10,7 +11,7 @@ export default function ItsYou({ name }: Props) {
       It's{" "}
       <a
         href={`/profile/${encodeURIComponent(name)}`}
-        rel="noopener noreferrer"
+        rel="opener"
         target="_blank"
       >
         <span dangerouslySetInnerHTML={{ __html: name }} />
@@ -19,3 +20,5 @@ export default function ItsYou({ name }: Props) {
     </span>
   );
 }
+
+ItsYou.displayName = "ItsYou";

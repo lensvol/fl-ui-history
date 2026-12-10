@@ -9,7 +9,11 @@ import Image from "components/Image";
 
 import { useAppDispatch, useAppSelector } from "features/app/store";
 
-export default function AgentAlert() {
+type Props = {
+  remaining: number;
+};
+
+export default function AgentAlert({ remaining }: Props) {
   const dispatch = useAppDispatch();
 
   const [timerWidthPercent, setTimerWidthPercent] = useState(100);
@@ -92,16 +96,17 @@ export default function AgentAlert() {
           </div>
         </div>
 
-        <p
-          style={{
-            marginBottom: 0,
-          }}
-        >
-          Their report awaits on the{" "}
-          <Link onClick={dismiss} to="/agents" title="Agents">
-            Agents
-          </Link>{" "}
-          tab.
+        <p className="alert-remaining">
+          <b>{remaining > 0 && <>{remaining} more&hellip;</>}</b>
+
+          <Link
+            className="button button--primary"
+            onClick={dismiss}
+            to="/agents"
+            title="Agents"
+          >
+            Open
+          </Link>
         </p>
       </div>
 

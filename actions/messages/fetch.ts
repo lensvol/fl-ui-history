@@ -41,13 +41,13 @@ const messagesService: IMessagesService = new MessagesService();
 /** ----------------------------------------------------------------------------
  * FETCH ALL MESSAGES
  -----------------------------------------------------------------------------*/
-export default function fetchMessages() {
+export default function fetchMessages(userId: number) {
   return async (dispatch: Function) => {
     if (document.hidden) {
       document.onvisibilitychange = () => {
         document.onvisibilitychange = null;
 
-        dispatch(fetchMessages());
+        dispatch(fetchMessages(userId));
       };
 
       return dispatch(fetchQueued());
@@ -61,7 +61,12 @@ export default function fetchMessages() {
       const result = await messagesService.fetchAll();
 
       if (result instanceof Success) {
-        dispatch(fetchSuccess(result.data));
+        dispatch(
+          fetchSuccess({
+            ...result.data,
+            userId,
+          })
+        );
       } else {
         dispatch(fetchFailure(result.message));
       }
@@ -92,6 +97,7 @@ const fetchSuccess: ActionCreator<FetchAllSuccess> = (
   payload: {
     interactions: data.interactions,
     feedMessages: data.feedMessages,
+    userId: data.userId,
   },
 });
 

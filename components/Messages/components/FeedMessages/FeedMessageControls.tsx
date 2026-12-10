@@ -8,6 +8,8 @@ import classnames from "classnames";
 
 import { fetchInteractions } from "actions/messages";
 
+import { useAppSelector } from "features/app/store";
+
 import MessagesService from "services/MessagesService";
 
 import wait from "utils/wait";
@@ -17,6 +19,8 @@ export default function FeedMessageControls() {
 
   const [isWorking, setIsWorking] = useState(false);
 
+  const userId = useAppSelector((state) => state.user.user?.id) ?? 0;
+
   const handleRefresh = useCallback(async () => {
     if (isWorking) {
       return;
@@ -24,11 +28,11 @@ export default function FeedMessageControls() {
 
     setIsWorking(true);
 
-    await dispatch(fetchInteractions(new MessagesService()));
+    await dispatch(fetchInteractions(new MessagesService(), userId));
     await wait(1500);
 
     setIsWorking(false);
-  }, [dispatch, isWorking]);
+  }, [dispatch, isWorking, userId]);
 
   return (
     <div>

@@ -45,7 +45,7 @@ export default function performInitialRequests(options = {}) {
   // eslint-disable-next-line @typescript-eslint/ban-types
   return async (dispatch: Function, _getState: () => IAppState) => {
     // Have we got a JWT with a character ID?
-    const { characterId } = destructureJwt();
+    const { characterId, userId } = destructureJwt();
 
     // If not, then just return.
     if (!characterId) {
@@ -83,7 +83,7 @@ export default function performInitialRequests(options = {}) {
     dispatch(fetchCards());
 
     // Fetch messages
-    dispatch(fetchMessages());
+    dispatch(fetchMessages(userId!));
 
     // Fetch plans — we need them in order to check whether a player can add a plan
     dispatch(fetchPlans());

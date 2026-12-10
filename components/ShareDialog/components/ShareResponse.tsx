@@ -1,3 +1,4 @@
+/* eslint-disable react/jsx-no-target-blank */
 import React, { useMemo } from "react";
 
 import Image from "components/Image";
@@ -43,29 +44,37 @@ export default function ShareResponse({
   return (
     <div>
       <h1 className="heading heading--1">{headerText}</h1>
-      <div className="media" style={{ display: "flex" }}>
+
+      <div
+        className="media"
+        style={{
+          display: "flex",
+        }}
+      >
         <div className="media__left">
           <Image
-            className="media__object"
-            icon={data.image}
             alt={data.name}
-            width={91}
-            height={113}
             border={borderColour}
+            className="media__object"
+            height={113}
+            icon={data.image}
             type="icon"
+            width={91}
           />
         </div>
 
         <div className="media__body">
           <p className="descriptive">{responseText}</p>
+
           {!isError && (
             <>
               <p>View or delete it here</p>
+
               <a
-                href={`/profile/${encodeURIComponent(characterName)}`}
                 className="link link--inverse"
+                href={`/profile/${encodeURIComponent(characterName)}`}
+                rel="opener"
                 target="_blank"
-                rel="noopener noreferrer"
               >
                 Your Journal
               </a>
